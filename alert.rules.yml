@@ -1,0 +1,83 @@
+groups:
+- name: production-alerts
+  rules:
+
+  - alert: HighCPU
+    expr: 100 - (avg by(instance)(rate(node_cpu_seconds_total{mode="idle"}[15s])) * 100) > 80
+    for: 15s
+    labels:
+      severity: critical
+    annotations:
+      description: CPU usage is above 80%
+
+  - alert: HighMemory
+    expr: (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 < 20
+    for: 15s
+    labels:
+      severity: critical
+    annotations:
+      description: Memory usage is above 80%
+
+  - alert: DiskFull
+    expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) * 100 < 20
+    for: 15s
+    labels:
+      severity: critical
+    annotations:
+      description: Disk usage above 80%
+
+  - alert: HighDiskIO
+    expr: rate(node_disk_io_time_seconds_total[30s]) > 0.9
+    for: 15s
+    labels:
+      severity: warning
+    annotations:
+      description: Disk IO is high
+
+  - alert: NodeDown
+    expr: up{job="node"} == 0
+    for: 15s
+    labels:
+      severity: critical
+    annotations:
+      description: Node exporter is down
+
+  - alert: ContainerDown
+    expr: time() - container_last_seen{name="myapp"} > 15
+    for: 15s
+    labels:
+      severity: critical
+    annotations:
+      description: myapp container is down
+
+  - alert: HighNetworkTraffic
+    expr: rate(node_network_receive_bytes_total[30s]) > 10000000
+    for: 15s
+    labels:
+      severity: warning
+    annotations:
+      description: High incoming network traffic
+
+  - alert: TooManyProcesses
+    expr: node_procs_running > 100
+    for: 15s
+    labels:
+      severity: warning
+    annotations:
+      description: Too many running processes
+
+  - alert: HighLoadAverage
+    expr: node_load1 > 1.5
+    for: 15s
+    labels:
+      severity: warning
+    annotations:
+      description: System load is high
+
+  - alert: HighSwapUsage
+    expr: (node_memory_SwapUsed_bytes / node_memory_SwapTotal_bytes) * 100 > 50
+    for: 15s
+    labels:
+      severity: warning
+    annotations:
+      description: Swap usage is high
